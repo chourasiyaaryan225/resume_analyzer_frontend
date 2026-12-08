@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -21,12 +21,45 @@ const navLinks = [
 
 export default function Header({ isLoggedIn = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
 
-  const closeMenu = () => setMenuOpen(false);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const toggleMenu = () => setMenuOpen((current) => !current);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!headerRef.current?.contains(event.target as Node)) {
+        closeMenu();
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeMenu();
+    };
+
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) closeMenu();
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [closeMenu, menuOpen]);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-background">
-      <div className="mx-auto flex min-h-[82px] max-w-[1400px] items-center justify-between px-5 sm-px-0">
+    <header
+      ref={headerRef}
+      className="sticky top-0 z-[60] w-full border-b border-border bg-background"
+    >
+      <div className="mx-auto flex min-h-[82px] max-w-[1400px] items-center justify-between px-5 sm:px-6 lg:px-8">
 
         {/* Logo */}
         <Link
@@ -45,7 +78,7 @@ export default function Header({ isLoggedIn = false }) {
 
         {/* Desktop Navigation */}
         {!isLoggedIn && (
-          <nav className="hidden items-center gap-1 md:flex">
+          <nav className="hidden items-center gap-1 lg:flex">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
@@ -61,7 +94,7 @@ export default function Header({ isLoggedIn = false }) {
         )}
 
         {/* Desktop Authentication / Profile */}
-        <div className="hidden items-center gap-4 md:flex">
+        <div className="hidden items-center gap-4 lg:flex">
           {isLoggedIn ? (
             <Link
               href="/profile"
@@ -94,10 +127,11 @@ export default function Header({ isLoggedIn = false }) {
         {!isLoggedIn && (
           <button
             type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
+            onClick={toggleMenu}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-border text-text-primary transition-colors hover:border-primary hover:bg-secondary hover:text-primary md:hidden"
+            aria-controls="mobile-navigation"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-border text-text-primary transition-colors hover:border-primary hover:bg-secondary hover:text-primary lg:hidden"
           >
             {menuOpen ? <X size={23} /> : <Menu size={23} />}
           </button>
@@ -108,7 +142,7 @@ export default function Header({ isLoggedIn = false }) {
           <Link
             href="/profile"
             aria-label="View profile"
-            className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-primary text-primary transition-colors hover:bg-secondary md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-primary text-primary transition-colors hover:bg-secondary lg:hidden"
           >
             <UserRound size={21} />
           </Link>
@@ -116,51 +150,46 @@ export default function Header({ isLoggedIn = false }) {
       </div>
 
       {/* Mobile Navigation - Guest Only */}
-      {!isLoggedIn && (
+      {!isLoggedIn && menuOpen && (
         <div
-          className={`grid overflow-hidden transition-all duration-300 ease-in-out md:hidden ${
-            menuOpen
-              ? "grid-rows-[1fr] opacity-100"
-              : "grid-rows-[0fr] opacity-0"
-          }`}
+          id="mobile-navigation"
+          className="fixed left-0 right-0 top-[82px] z-[60] max-h-[calc(100dvh-82px)] overflow-y-auto border-b border-border bg-background shadow-lg lg:hidden"
         >
-          <div className="min-h-0">
-            <div className="border-t border-border bg-background px-5 py-5 sm:px-8">
+          <div className="mx-auto max-w-[1400px] border-t border-border px-5 py-5 sm:px-8">
 
-              <nav className="flex flex-col gap-2">
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.name}
-                    href={link.href}
-                    onClick={closeMenu}
-                    className="rounded-lg px-4 py-3.5 text-base font-semibold text-text-secondary transition-colors hover:bg-secondary hover:text-primary"
-                  >
-                    {link.name}
-                  </Link>
-                ))}
-              </nav>
-
-              {/* Mobile Authentication Buttons */}
-              <div className="mt-4 flex gap-3 border-t border-border pt-5">
+            <nav className="flex flex-col gap-2">
+              {navLinks.map((link) => (
                 <Link
-                  href="/login"
+                  key={link.name}
+                  href={link.href}
                   onClick={closeMenu}
-                  className="inline-flex flex-1 items-center justify-center rounded-xl border-2 border-primary px-4 py-3 text-base font-semibold text-primary transition-all duration-200 hover:bg-secondary"
+                  className="rounded-lg px-4 py-3.5 text-base font-semibold text-text-secondary transition-colors hover:bg-secondary hover:text-primary"
                 >
-                  Login
+                  {link.name}
                 </Link>
+              ))}
+            </nav>
 
-                <Link
-                  href="/signup"
-                  onClick={closeMenu}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-primary bg-primary px-4 py-3 text-base font-bold !text-white transition-all duration-200 hover:border-primary-hover hover:bg-primary-hover"
-                >
-                  Get Started
-                  <ArrowRight size={17} />
-                </Link>
-              </div>
+            {/* Mobile Authentication Buttons */}
+            <div className="mt-4 flex flex-col gap-3 border-t border-border pt-5">
+              <Link
+                href="/login"
+                onClick={closeMenu}
+                className="inline-flex w-full items-center justify-center rounded-xl border-2 border-primary px-4 py-3 text-base font-semibold text-primary transition-all duration-200 hover:bg-secondary"
+              >
+                Login
+              </Link>
 
+              <Link
+                href="/signup"
+                onClick={closeMenu}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-primary bg-primary px-4 py-3 text-base font-bold !text-white transition-all duration-200 hover:border-primary-hover hover:bg-primary-hover"
+              >
+                Get Started
+                <ArrowRight size={17} />
+              </Link>
             </div>
+
           </div>
         </div>
       )}

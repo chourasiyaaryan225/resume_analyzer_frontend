@@ -47,7 +47,7 @@ export default function withAuth<P extends object>(
         }
 
         try {
-          await apiClient.get("/api/v1/user/checkHealth", {
+          await apiClient.get("user/checkHealth", {
             signal: controller.signal,
           });
 

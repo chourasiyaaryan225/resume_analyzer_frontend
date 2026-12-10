@@ -19,7 +19,15 @@ const navLinks = [
   { name: "Privacy", href: "#privacy" },
 ];
 
-export default function Header({ isLoggedIn = false }) {
+type HeaderProps = {
+  isLoggedIn?: boolean;
+  onProfileClick?: () => void;
+};
+
+export default function Header({
+  isLoggedIn = false,
+  onProfileClick,
+}: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
 
@@ -96,13 +104,15 @@ export default function Header({ isLoggedIn = false }) {
         {/* Desktop Authentication / Profile */}
         <div className="hidden items-center gap-4 lg:flex">
           {isLoggedIn ? (
-            <Link
-              href="/profile"
-              className="inline-flex items-center gap-2 rounded-xl border-2 border-primary px-5 py-2.5 text-base font-semibold text-primary transition-all duration-200 hover:bg-secondary"
+            <button
+              type="button"
+              onClick={onProfileClick}
+              aria-haspopup="dialog"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-2 border-primary px-5 py-2.5 text-base font-semibold text-black transition-all duration-200 hover:bg-secondary"
             >
               <UserRound size={19} />
               Profile
-            </Link>
+            </button>
           ) : (
             <>
               <Link
@@ -139,13 +149,15 @@ export default function Header({ isLoggedIn = false }) {
 
         {/* Mobile Profile */}
         {isLoggedIn && (
-          <Link
-            href="/profile"
+          <button
+            type="button"
+            onClick={onProfileClick}
             aria-label="View profile"
+            aria-haspopup="dialog"
             className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-primary text-primary transition-colors hover:bg-secondary lg:hidden"
           >
             <UserRound size={21} />
-          </Link>
+          </button>
         )}
       </div>
 

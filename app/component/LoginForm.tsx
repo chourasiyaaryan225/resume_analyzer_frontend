@@ -66,7 +66,7 @@ export default function LoginForm() {
     setIsSubmitting(true);
 
     try {
-      const response = await apiClient.post("/api/v1/auth/login", {
+      const response = await apiClient.post("auth/login", {
           email: values.email,
           password: values.password,
         });

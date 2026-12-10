@@ -89,7 +89,7 @@ export default function SignupForm() {
     setIsSubmitting(true);
 
     try {
-      const response = await apiClient.post("/api/v1/auth/register", {
+      const response = await apiClient.post("auth/register", {
           name: values.name,
           email: values.email,
           password: values.password,

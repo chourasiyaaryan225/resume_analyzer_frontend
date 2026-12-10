@@ -1,12 +1,10 @@
-"use client"
-import Header from "../component/Header";
-import withAuth from "../hoc/authHoc";
+import MainPage from "../component/MainPage";
+
 function Analyze(){
     return(
         <>
-            <Header isLoggedIn={true}/>
-            Hello from main page
+            <MainPage/>
         </>
     )
 }
-export default withAuth(Analyze);
+export default Analyze;

@@ -1,6 +1,10 @@
 
 "use client";
 
+type AuthLoadingProps = {
+  message?: string;
+};
+
 function AuthLogo() {
   return (
     <div className="auth-logo">
@@ -51,7 +55,9 @@ function AuthLogo() {
   );
 }
 
-export default function AuthLoading() {
+export default function AuthLoading({
+  message = "Verifying your session...",
+}: AuthLoadingProps) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-4">
       <AuthLogo />
@@ -61,8 +67,8 @@ export default function AuthLoading() {
           Resume Analyzer
         </h2>
 
-        <p className="mt-1 text-sm text-text-secondary">
-          Verifying your session...
+        <p className="mt-1 text-sm text-text-secondary" role="status">
+          {message}
         </p>
       </div>
 
